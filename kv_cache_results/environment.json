@@ -5,7 +5,7 @@
   "dtype": "torch.float32",
   "platform": "macOS-27.2-arm64-arm-64bit",
   "processor": "arm",
-  "torch": "2.15.0",
+  "torch": "2.14.1",
   "transformers": "4.56.2",
   "threads": 4,
   "repeats": 3,
