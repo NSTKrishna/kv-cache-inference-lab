@@ -1,0 +1,13 @@
+{
+  "model": "HuggingFaceTB/SmolLM2-135M",
+  "revision": "93efa2f097d58c2a74874c7e644dbc9b0cee75a2",
+  "device": "mps",
+  "dtype": "torch.float32",
+  "platform": "macOS-27.2-arm64-arm-64bit",
+  "processor": "arm",
+  "torch": "2.15.0",
+  "transformers": "4.56.2",
+  "threads": 4,
+  "repeats": 3,
+  "gpu": null
+}

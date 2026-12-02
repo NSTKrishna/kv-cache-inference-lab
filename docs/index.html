@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>*,*::before,*::after{box-sizing:border-box}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
+</head>
+<body>
+<title>KV Cache Lab Results</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one reading column; figures may widen; numbers in mono like a lab notebook */
+:root {
+  --bg: #f4f6f9; --surface: #ffffff; --fg: #15181d; --muted: #5b6370; --line: #dde1e8;
+  --cache: #257de0; --nocache: #f47230; --cache-soft: rgba(37,125,224,.12); --nocache-soft: rgba(244,114,48,.14);
+  --display: "Space Grotesk", "Helvetica Neue", Arial, sans-serif;
+  --body: "Inter", -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #111317; --surface: #1a1d22; --fg: #e8ebef; --muted: #9aa2ae; --line: #2c3139;
+  --cache: #338ced; --nocache: #e76624; --cache-soft: rgba(51,140,237,.16); --nocache-soft: rgba(231,102,36,.18); color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #111317; --surface: #1a1d22; --fg: #e8ebef; --muted: #9aa2ae; --line: #2c3139;
+  --cache: #338ced; --nocache: #e76624; --cache-soft: rgba(51,140,237,.16); --nocache-soft: rgba(231,102,36,.18); color-scheme: dark }
+
+body { background: var(--bg); color: var(--fg); font: 16px/1.6 var(--body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 40px 72px; }
+.wrap { max-width: 860px; margin: 0 auto; display: grid; gap: 56px; }
+h1, h2, h3 { font-family: var(--display); line-height: 1.15; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(2rem, 5vw, 2.9rem); letter-spacing: -.02em; }
+h2 { font-size: 1.6rem; letter-spacing: -.01em; }
+h3 { font-size: 1.08rem; }
+p { margin: 0; max-width: 66ch; }
+section { display: grid; gap: 18px; min-width: 0; }
+.eyebrow { font: 500 .75rem/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.lede { font-size: 1.15rem; color: var(--muted); }
+.mono, code { font-family: var(--mono); font-size: .9em; }
+code { background: var(--surface); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { font: .78rem/1 var(--mono); color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 6px 10px; }
+.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.stat { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: grid; gap: 6px; align-content: start; }
+.stat b { font: 700 2rem/1 var(--display); font-variant-numeric: tabular-nums; }
+.stat span { font-size: .86rem; color: var(--muted); line-height: 1.4; }
+.stat.hero b { color: var(--cache); }
+@media (max-width: 680px) { .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+figure { margin: 0; display: grid; gap: 10px; min-width: 0; }
+figcaption { font-size: .9rem; color: var(--muted); max-width: 70ch; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px; min-width: 0; }
+.scroll { overflow-x: auto; }
+svg { display: block; max-width: 100%; height: auto; }
+svg text { font-family: var(--body); fill: currentColor; }
+.duo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+@media (max-width: 760px) { .duo { grid-template-columns: 1fr; } }
+.duo h3 { margin-bottom: 4px; }
+.duo .sub { font-size: .85rem; color: var(--muted); margin-bottom: 10px; }
+
+.legend { display: flex; flex-wrap: wrap; gap: 18px; font-size: .86rem; color: var(--muted); }
+.legend i { display: inline-block; width: 14px; height: 14px; border-radius: 3px; vertical-align: -2px; margin-right: 6px; }
+.k-cache { background: var(--cache); } .k-nocache { background: var(--nocache); }
+.k-reuse { border: 1.5px dashed var(--cache); background: var(--cache-soft); }
+
+ol.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; counter-reset: s; }
+ol.steps li { counter-increment: s; display: grid; grid-template-columns: 40px 1fr; gap: 14px; padding: 14px 0; border-top: 1px solid var(--line); }
+ol.steps li::before { content: counter(s); font: 700 1.1rem/1.4 var(--display); color: var(--cache); }
+ol.steps li div { display: grid; gap: 4px; min-width: 0; }
+ol.steps p { color: var(--muted); font-size: .95rem; }
+
+.formula { display: flex; flex-wrap: wrap; align-items: stretch; gap: 8px; font-family: var(--mono); }
+.formula .t { border: 1px solid var(--line); background: var(--bg); border-radius: 8px; padding: 10px 12px; display: grid; gap: 2px; text-align: center; min-width: 74px; }
+.formula .t b { font-size: 1.25rem; font-weight: 500; }
+.formula .t small { font-family: var(--body); font-size: .72rem; color: var(--muted); }
+.formula .op { align-self: center; color: var(--muted); font-size: 1.1rem; }
+.formula .t.res { border-color: var(--cache); background: var(--cache-soft); }
+.check { font-size: .92rem; }
+.check strong { color: var(--cache); }
+
+table { border-collapse: collapse; width: 100%; font-size: .92rem; font-variant-numeric: tabular-nums; }
+th, td { text-align: right; padding: 9px 12px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th:first-child, td:first-child, th:nth-child(2), td:nth-child(2) { text-align: left; }
+th { font: 500 .72rem/1.2 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+td.sp { font-weight: 600; color: var(--cache); }
+td .note { font-size: .78rem; color: var(--nocache); margin-left: 6px; }
+
+.notes { display: grid; gap: 12px; }
+.note-card { border-left: 3px solid var(--line); padding: 2px 0 2px 14px; display: grid; gap: 4px; }
+.note-card p { color: var(--muted); font-size: .95rem; }
+
+.chart { position: relative; }
+.tip { position: absolute; pointer-events: none; background: var(--fg); color: var(--bg); font: .78rem/1.4 var(--mono); padding: 6px 9px; border-radius: 6px; white-space: nowrap; transform: translate(-50%, calc(-100% - 10px)); }
+.hit { cursor: default; }
+.hit:focus { outline: none; }
+.hit:focus-visible + circle, .hit:hover + circle { stroke-width: 4; }
+</style>
+
+<div class="wrap">
+
+<header style="display:grid;gap:16px">
+  <div class="eyebrow">kv_cache_experiment.ipynb · ran on your Mac</div>
+  <h1>Remembering the past made the model about 1.75× faster</h1>
+  <p class="lede">The notebook asked a small language model to write text twice: once with its “KV cache” memory switched on, once with it off. Same words in, same words out. The cached version finished first every time.</p>
+  <div class="chips">
+    <span class="chip">SmolLM2-135M</span><span class="chip">Apple GPU (MPS)</span><span class="chip">float32</span>
+    <span class="chip">3 trials per test</span><span class="chip">torch 2.15.0</span><span class="chip">transformers 4.56.2</span>
+  </div>
+</header>
+
+<div class="stats">
+  <div class="stat hero"><b>1.75×</b><span>typical speedup (median of 6 tests)</span></div>
+  <div class="stat"><b>1.57–2.15×</b><span>range across all 6 tests</span></div>
+  <div class="stat"><b>18 / 18</b><span>paired runs gave identical text</span></div>
+  <div class="stat"><b>45 KB</b><span>extra memory for each new token</span></div>
+</div>
+
+<section>
+  <div class="eyebrow">The idea</div>
+  <h2>What is a KV cache?</h2>
+  <p>A language model writes one token (roughly one word) at a time. To pick the next word it looks back at every earlier word. For each word it builds two lists of numbers, a <b>Key</b> (“what am I about?”) and a <b>Value</b> (“what do I carry?”).</p>
+  <p>Those Keys and Values for old words never change. Without a cache, the model throws them away and rebuilds them for every word, every step. With a cache, it saves them and only builds them for the one new word.</p>
+  <figure class="panel">
+    <div class="legend">
+      <span><i class="k-nocache"></i>Keys/Values computed (no cache)</span>
+      <span><i class="k-cache"></i>Keys/Values computed (cache)</span>
+      <span><i class="k-reuse"></i>Read back from cache, no work</span>
+    </div>
+    <div class="duo" id="mech"></div>
+    <figcaption>The real run: prompt “The red cat was”, model continued with “a symbol of the”. Each row is one step. Without a cache the work grows every step (22 word-computations for 4 steps). With a cache it is 4 for the prompt, then 1 per step (7 total).</figcaption>
+  </figure>
+</section>
+
+<section>
+  <div class="eyebrow">The notebook</div>
+  <h2>What the file did, in order</h2>
+  <ol class="steps">
+    <li><div><h3>Set up</h3><p>Installed the libraries, found your Mac’s GPU (Apple MPS), and downloaded a small 135-million-parameter model. It saved your machine details to <code>environment.json</code>.</p></div></li>
+    <li><div><h3>Looked inside the cache</h3><p>Fed in “The red cat was”, printed the size of the stored Keys and Values, generated one more word, and measured how much the memory grew.</p></div></li>
+    <li><div><h3>Raced cache on vs cache off</h3><p>Ran 6 test setups (different prompt and output lengths), 3 times each, alternating which mode went first. It always generated exactly the same number of words, and checked the text matched.</p></div></li>
+    <li><div><h3>Drew the charts</h3><p>Took the middle (median) time per setup, computed the speedup, and saved CSV files and two charts in <code>kv_cache_results/</code>.</p></div></li>
+  </ol>
+</section>
+
+<section>
+  <div class="eyebrow">Step 2 result</div>
+  <h2>Each new word costs 46,080 bytes of memory</h2>
+  <p>The cache is a stack of number grids, one Key grid and one Value grid for each of the model’s 30 layers. After the 4-word prompt each grid had shape <code>(1, 3, 4, 64)</code>. After one more word it became <code>(1, 3, 5, 64)</code>: the third number, the word count, went up by exactly one.</p>
+  <div class="panel" style="display:grid;gap:14px">
+    <div class="formula">
+      <div class="t"><b>2</b><small>Key + Value</small></div><span class="op">×</span>
+      <div class="t"><b>30</b><small>layers</small></div><span class="op">×</span>
+      <div class="t"><b>3</b><small>KV heads</small></div><span class="op">×</span>
+      <div class="t"><b>64</b><small>numbers per head</small></div><span class="op">×</span>
+      <div class="t"><b>4</b><small>bytes per number</small></div><span class="op">=</span>
+      <div class="t res"><b>46,080</b><small>bytes per word</small></div>
+    </div>
+    <p class="check">Measured: 184,320 bytes after 4 words → 230,400 after 5. Difference: <strong>46,080 bytes, an exact match</strong> with the formula.</p>
+  </div>
+  <p>That is the price of speed. A 1,000-word conversation would hold about 46 MB of cache for this tiny model. Bigger models have more layers and heads, so their cache grows much faster.</p>
+</section>
+
+<section>
+  <div class="eyebrow">Step 3 result</div>
+  <h2>The race: cache on wins every test</h2>
+  <div class="legend"><span><i class="k-nocache"></i>No KV cache</span><span><i class="k-cache"></i>KV cache</span></div>
+  <div class="duo">
+    <figure class="panel">
+      <div><h3>Writing more words</h3><div class="sub">Prompt fixed at 32 tokens</div></div>
+      <div class="chart" id="c1"></div>
+      <figcaption>The gap widens as the output gets longer: 0.22 s at 16 words, 0.72 s at 64.</figcaption>
+    </figure>
+    <figure class="panel">
+      <div><h3>Reading a longer prompt</h3><div class="sub">Output fixed at 32 tokens</div></div>
+      <div class="chart" id="c2"></div>
+      <figcaption>With the cache, time stays flat near 0.5 s. Without it, a longer prompt means more to redo each step.</figcaption>
+    </figure>
+  </div>
+  <div class="panel scroll">
+    <table>
+      <thead><tr><th>Prompt</th><th>New words</th><th>No cache</th><th>Cache</th><th>Speedup</th></tr></thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+  <p>Speed in words per second: about <b>62–67</b> with the cache, about <b>28–40</b> without it.</p>
+</section>
+
+<section>
+  <div class="eyebrow">Reading the results</div>
+  <h2>Why only about 2×, not 10×?</h2>
+  <p>On paper, generating 64 words after a 32-word prompt means rebuilding about 4,000 word-slots without a cache versus about 100 with it. The real gap was only 1.75×.</p>
+  <p>The reason is size. This model is tiny, and a GPU can handle 100 words almost as fast as 1. Most of the time goes into fixed overhead per step (starting GPU work, Python code), which both modes pay equally. With a large model or long texts, the extra work becomes the main cost, and the cache matters far more. The notebook suggests trying <code>SmolLM2-1.7B</code> on a big GPU for that.</p>
+  <div class="notes">
+    <div class="note-card"><h3>One odd result</h3><p>The 16-word prompt without cache (1.05 s) was slower than the 32-word prompt (0.81 s). That test ran first, right after warm-up, so the GPU was likely still settling in. More trials (the notebook suggests 5+) would smooth this out.</p></div>
+    <div class="note-card"><h3>One slow outlier</h3><p>One cached run at the 128-word prompt took 1.45 s instead of about 0.5 s. Using the median time hides single hiccups like this one.</p></div>
+    <div class="note-card"><h3>No memory chart</h3><p>The peak-memory chart only runs on NVIDIA (CUDA) GPUs, so it was skipped on your Mac.</p></div>
+  </div>
+</section>
+
+<section>
+  <div class="eyebrow">Files</div>
+  <h2>Where everything was saved</h2>
+  <p>The notebook now holds its outputs. Results are in <code>kv_cache_results/</code>: <code>raw_results.csv</code> (all 36 runs), <code>summary.csv</code>, <code>speedup.csv</code>, <code>environment.json</code>, <code>output_length.png</code> and <code>prompt_length.png</code>. The Python environment used to run it is in <code>.venv/</code> in the same folder.</p>
+</section>
+
+</div>
+
+<script>
+const NS = "http://www.w3.org/2000/svg";
+const rows = [
+  {p:16,n:32,nc:1.04761,c:0.52193},{p:32,n:16,nc:0.56524,c:0.34618},{p:32,n:32,nc:0.80603,c:0.51324},
+  {p:32,n:64,nc:1.67465,c:0.95929},{p:64,n:32,nc:0.84300,c:0.48033},{p:128,n:32,nc:1.10223,c:0.51175}];
+
+// table
+document.getElementById("tbody").innerHTML = rows.map(r =>
+  `<tr><td>${r.p}</td><td>${r.n}</td><td>${r.nc.toFixed(2)} s</td><td>${r.c.toFixed(2)} s</td><td class="sp">${(r.nc/r.c).toFixed(2)}×</td></tr>`).join("");
+
+function el(tag, attrs, parent, text) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text != null) e.textContent = text;
+  if (parent) parent.appendChild(e);
+  return e;
+}
+
+// mechanism diagram
+(function () {
+  const words = ["The", "red", "cat", "was", "a", "symbol", "of"];
+  const outs = ["a", "symbol", "of", "the"];
+  const host = document.getElementById("mech");
+  [["No cache", false], ["KV cache", true]].forEach(([title, cached]) => {
+    const wrap = document.createElement("div");
+    wrap.style.minWidth = "0";
+    const h = document.createElement("h3"); h.textContent = title; wrap.appendChild(h);
+    const cw = 50, ch = 26, gx = 4, gy = 8, left = 58, top = 30, right = 92;
+    const W = left + words.length * cw + right, H = top + outs.length * (ch + gy) + 4;
+    const svg = el("svg", {viewBox: `0 0 ${W} ${H}`, role: "img",
+      "aria-label": cached ? "With a KV cache, step 1 computes 4 words, then each step computes only the 1 new word; 7 total."
+                           : "Without a cache, every step recomputes all words so far: 4, 5, 6, 7; 22 total."}, wrap);
+    words.forEach((w, i) => el("text", {x: left + i*cw + (cw-gx)/2, y: 18, "text-anchor": "middle", "font-size": 11, opacity: .75}, svg, w));
+    let total = 0;
+    outs.forEach((o, s) => {
+      const y = top + s * (ch + gy), n = 4 + s;
+      el("text", {x: 0, y: y + ch/2 + 4, "font-size": 11, opacity: .75}, svg, "Step " + (s+1));
+      let work = 0;
+      for (let i = 0; i < n; i++) {
+        const x = left + i*cw, reused = cached && s > 0 && i < n - 1;
+        if (reused) el("rect", {x: x+.75, y: y+.75, width: cw-gx-1.5, height: ch-1.5, rx: 4, fill: "var(--cache-soft)", stroke: "var(--cache)", "stroke-width": 1.5, "stroke-dasharray": "4 3"}, svg);
+        else { el("rect", {x, y, width: cw-gx, height: ch, rx: 4, fill: cached ? "var(--cache)" : "var(--nocache)"}, svg); work++; }
+      }
+      total += work;
+      el("text", {x: left + n*cw + 6, y: y + ch/2 + 4, "font-size": 11, "font-family": "var(--mono)"}, svg, `+${work} → “${o}”`);
+    });
+    wrap.appendChild(svg);
+    const t = document.createElement("div"); t.className = "mono";
+    t.style.cssText = "font-size:.85rem;margin-top:6px;color:var(--muted)";
+    t.textContent = `Total work: ${total} word-computations`;
+    wrap.appendChild(t);
+    host.appendChild(wrap);
+  });
+})();
+
+// line charts
+function lineChart(id, xs, xLabel, getNC, getC, xmax) {
+  const host = document.getElementById(id);
+  const W = 380, H = 250, m = {l: 44, r: 14, t: 12, b: 42};
+  const ymax = 1.8;
+  const sx = v => m.l + (v / xmax) * (W - m.l - m.r);
+  const sy = v => H - m.b - (v / ymax) * (H - m.t - m.b);
+  const svg = el("svg", {viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": `Median seconds by ${xLabel}: KV cache is faster at every point.`}, host);
+  [0, .5, 1, 1.5].forEach(v => {
+    el("line", {x1: m.l, x2: W - m.r, y1: sy(v), y2: sy(v), stroke: "var(--line)", "stroke-width": 1}, svg);
+    el("text", {x: m.l - 8, y: sy(v) + 4, "text-anchor": "end", "font-size": 11, opacity: .7}, svg, v.toFixed(1) + "s");
+  });
+  xs.forEach(x => el("text", {x: sx(x), y: H - m.b + 18, "text-anchor": "middle", "font-size": 11, opacity: .7}, svg, x));
+  el("text", {x: (m.l + W - m.r)/2, y: H - 6, "text-anchor": "middle", "font-size": 11, opacity: .7}, svg, xLabel);
+  const tip = document.createElement("div"); tip.className = "tip"; tip.hidden = true; host.appendChild(tip);
+  [["No cache", getNC, "var(--nocache)"], ["KV cache", getC, "var(--cache)"]].forEach(([name, get, col]) => {
+    el("polyline", {points: xs.map(x => `${sx(x)},${sy(get(x))}`).join(" "), fill: "none", stroke: col, "stroke-width": 2, "stroke-linejoin": "round"}, svg);
+    xs.forEach(x => {
+      const cx = sx(x), cy = sy(get(x));
+      const hit = el("circle", {cx, cy, r: 14, fill: "transparent", class: "hit", tabindex: 0}, svg);
+      el("circle", {cx, cy, r: 4.5, fill: col, stroke: "var(--surface)", "stroke-width": 2}, svg);
+      const show = () => {
+        const r = svg.getBoundingClientRect(), k = r.width / W;
+        tip.textContent = `${name} · ${x} ${xLabel.split(" ")[0] === "prompt" ? "prompt" : "new"} tokens · ${get(x).toFixed(2)} s`;
+        tip.style.left = cx * k + "px"; tip.style.top = cy * k + "px"; tip.hidden = false;
+      };
+      hit.addEventListener("mouseenter", show); hit.addEventListener("focus", show);
+      hit.addEventListener("mouseleave", () => tip.hidden = true); hit.addEventListener("blur", () => tip.hidden = true);
+    });
+  });
+}
+const byN = n => rows.find(r => r.p === 32 && r.n === n);
+const byP = p => rows.find(r => r.n === 32 && r.p === p);
+lineChart("c1", [16, 32, 64], "new tokens", n => byN(n).nc, n => byN(n).c, 70);
+lineChart("c2", [16, 32, 64, 128], "prompt tokens", p => byP(p).nc, p => byP(p).c, 136);
+</script>
+
+</body>
+</html>
