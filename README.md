@@ -41,6 +41,7 @@ SmolLM2-135M is tiny, and at these lengths the GPU handles many tokens about as 
 | `kv_cache_experiment.ipynb` | The experiment, with outputs from this run |
 | `kv_cache_results/` | `raw_results.csv` (all 36 runs), `summary.csv`, `speedup.csv`, `environment.json`, charts |
 | `docs/index.html` | The visual report (served by GitHub Pages) |
+| `open_llm_inference_lab/` | Follow-up lab: a hand-written paged KV cache and a vLLM PagedAttention serving benchmark. Results are in [REPORT.md](open_llm_inference_lab/REPORT.md) |
 
 ## Run it yourself
 

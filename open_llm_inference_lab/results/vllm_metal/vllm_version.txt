@@ -1,0 +1,8 @@
+W1203 02:28:09.027000 12351 torch/_opaque_base.py:6] torch._opaque_base is deprecated, use torch._custom_class_base instead
+W1203 02:28:09.027000 12351 torch/_library/opaque_object.py:294] register_opaque_type is deprecated, use register_custom_class instead
+W1203 02:28:09.027000 12351 torch/_library/opaque_object.py:211] typ='value' is deprecated, use typ='constant' instead
+W1203 02:28:11.066000 12351 torch/distributed/elastic/multiprocessing/redirects.py:35] NOTE: Redirects are currently not supported in MacOs.
+objc[12351]: Class AVFFrameReceiver is implemented in both /opt/homebrew/Cellar/ffmpeg/9.0.2_1/lib/libavdevice.63.1.102.dylib (0x121990328) and /opt/homebrew/Cellar/vllm-metal/0.34.0/libexec/lib/python3.12/site-packages/cv2/.dylibs/libavdevice.63.1.102.dylib (0x121a70328). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.
+objc[12351]: Class AVFAudioReceiver is implemented in both /opt/homebrew/Cellar/ffmpeg/9.0.2_1/lib/libavdevice.63.1.102.dylib (0x121990378) and /opt/homebrew/Cellar/vllm-metal/0.34.0/libexec/lib/python3.12/site-packages/cv2/.dylibs/libavdevice.63.1.102.dylib (0x121a70378). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.
+W1203 02:28:14.384000 12351 torch/_library/triton.py:53] Triton not available, find_triton_kernels = []
+0.34.0+cpu

@@ -1,0 +1,30 @@
+[
+  {
+    "prompt_tokens": 16,
+    "block_size": 4,
+    "max_abs_logit_error": 2.288818359375e-05,
+    "top1_matches": 4,
+    "steps": 4
+  },
+  {
+    "prompt_tokens": 16,
+    "block_size": 16,
+    "max_abs_logit_error": 1.52587890625e-05,
+    "top1_matches": 4,
+    "steps": 4
+  },
+  {
+    "prompt_tokens": 64,
+    "block_size": 4,
+    "max_abs_logit_error": 2.002716064453125e-05,
+    "top1_matches": 4,
+    "steps": 4
+  },
+  {
+    "prompt_tokens": 64,
+    "block_size": 16,
+    "max_abs_logit_error": 1.9073486328125e-05,
+    "top1_matches": 4,
+    "steps": 4
+  }
+]

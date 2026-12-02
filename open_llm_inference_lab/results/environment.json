@@ -1,0 +1,39 @@
+{
+  "model": "HuggingFaceTB/SmolLM2-135M",
+  "revision": "93efa2f097d58c2a74874c7e644dbc9b0cee75a2",
+  "device": "mps",
+  "dtype": "torch.float32",
+  "torch": "2.15.0",
+  "transformers": "4.56.2",
+  "platform": "macOS-27.2-arm64-arm-64bit-Mach-O",
+  "gpu": null,
+  "layers": 30,
+  "kv_heads": 3,
+  "head_dim": 64,
+  "args": {
+    "model": "HuggingFaceTB/SmolLM2-135M",
+    "revision": null,
+    "device": "auto",
+    "prompt_tokens": [
+      128,
+      512,
+      1024
+    ],
+    "new_tokens": 64,
+    "block_sizes": [
+      4,
+      8,
+      16,
+      32
+    ],
+    "trials": 5,
+    "out": "results",
+    "modes": [
+      "no_cache",
+      "dynamic",
+      "static",
+      "sdpa",
+      "paged"
+    ]
+  }
+}
